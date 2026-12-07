@@ -1,5 +1,6 @@
 package br.com.project.tasks.service;
 
+import br.com.project.tasks.message.TaskNotificationProducer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -20,11 +21,13 @@ public class TaskService {
     private final TaskRepository taskRepository;
     private final TaskCustomRepository taskCustomRepository;
     private final AddressService addressService;
+    private final TaskNotificationProducer taskNotificationProducer;
 
-    public TaskService(TaskRepository taskRepository, TaskCustomRepository taskCustomRepository, AddressService addressService) {
+    public TaskService(TaskRepository taskRepository, TaskCustomRepository taskCustomRepository, AddressService addressService, TaskNotificationProducer taskNotificationProducer) {
         this.taskRepository = taskRepository;
         this.taskCustomRepository = taskCustomRepository;
         this.addressService = addressService;
+        this.taskNotificationProducer = taskNotificationProducer;
     }
 
     public Mono<Page<Task>> findPaginated(Task task, Integer pageNumber, Integer pageSize) {
@@ -46,6 +49,7 @@ public class TaskService {
                 .flatMap(it -> updateAddres(it.getT1(), it.getT2()))
                 .map(Task::startTask)
                 .flatMap(taskRepository::save)
+                .flatMap(taskNotificationProducer::sendNotification)
                 .switchIfEmpty(Mono.error(TaskNotFoundException::new))
                 .doOnError(error -> LOGGER.error("error on start task, id {}", id, error));
     }
