@@ -24,6 +24,11 @@ public class TaskNotificationConsumer {
                 .doOnNext(it -> log.info("Receveing task to finish. ID {}", task.getId()))
                 .flatMap(taskService::done)
                 .block();
+
+                // alterando status de uma tarefa pode utilizar o subscribe() - iniciando o fluxo sem bloqueio
+                // delayElement(Duration.ofSeconds(10) - simula Thread
+                //.subscribe() - multiplas tarefas sendo atualizadas
+
     }
 
 }
