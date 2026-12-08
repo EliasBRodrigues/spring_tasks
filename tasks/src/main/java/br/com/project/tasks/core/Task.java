@@ -48,6 +48,8 @@ public class Task {
         return builderFrom(this).withTaskState(TaskState.DOING).build();
     }
 
+    public Task done() { return builderFrom(this).withTaskState(TaskState.DONE).build(); }
+
     public String getId(){
         return id;
     }

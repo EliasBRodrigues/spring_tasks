@@ -1,6 +1,7 @@
 package br.com.project.tasks.service;
 
 import br.com.project.tasks.message.TaskNotificationProducer;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -14,6 +15,7 @@ import br.com.project.tasks.data.repository.TaskRepository;
 import br.com.project.tasks.data.web.TaskController;
 import reactor.core.publisher.Mono;
 
+@Slf4j
 @Service
 public class TaskService {
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskController.class);
@@ -74,5 +76,12 @@ public class TaskService {
 
     public Mono<Void> deleteById(String id) {
        return taskRepository.deleteById(id);
+    }
+
+    public Mono<Task> done(Task task) {
+        return Mono.just(task)
+                .doOnNext(it -> log.info("Finishing task. ID: {}", task.getId()))
+                .map(Task::done)
+                .flatMap(taskRepository::save);
     }
 }
