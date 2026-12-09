@@ -1,5 +1,6 @@
 package br.com.project.tasks.service;
 
+import br.com.project.tasks.core.model.TaskDTO;
 import br.com.project.tasks.message.TaskNotificationProducer;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -13,6 +14,7 @@ import br.com.project.tasks.core.error.TaskNotFoundException;
 import br.com.project.tasks.data.repository.TaskCustomRepository;
 import br.com.project.tasks.data.repository.TaskRepository;
 import br.com.project.tasks.data.web.TaskController;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Slf4j
@@ -82,6 +84,13 @@ public class TaskService {
         return Mono.just(task)
                 .doOnNext(it -> log.info("Finishing task. ID: {}", task.getId()))
                 .map(Task::done)
+                .flatMap(taskRepository::save);
+    }
+
+    public Flux<Task> refreshCreatedAt() {
+        return taskRepository.findAll()
+                .filter(Task::createdIsEmpty)
+                .map(Task::createdAtNow)
                 .flatMap(taskRepository::save);
     }
 }

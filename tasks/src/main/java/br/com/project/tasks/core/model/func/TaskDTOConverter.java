@@ -21,6 +21,7 @@ public class TaskDTOConverter {
                     taskDTO.setPriority(source.getPriority());
                     taskDTO.setState(source.getState());
                     taskDTO.setAddress(source.getAddress());
+                    taskDTO.setCreatedAt(source.getCreatedAt());
                     return taskDTO;
                 }).orElse(null);
     }

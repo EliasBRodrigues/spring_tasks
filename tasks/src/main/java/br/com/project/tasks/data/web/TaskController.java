@@ -23,6 +23,7 @@ import br.com.project.tasks.core.model.func.TaskDTOConverter;
 import br.com.project.tasks.core.model.func.TaskInsertDTOConverter;
 import br.com.project.tasks.core.model.func.TaskUpdateDTOConverter;
 import br.com.project.tasks.service.TaskService;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @RestController
@@ -82,4 +83,10 @@ public class TaskController {
         return taskService.startTask(id, zipcode).map(converter::convert);
     }
 
+    @PostMapping("/refresh/createdAt")
+    // flux -> stream de dados -> atualizar sem saber quantos dados nao possuem data
+    public Flux<TaskDTO> refreshCreatedAt() {
+        return taskService.refreshCreatedAt()
+                .map(converter::convert);
+    }
 }

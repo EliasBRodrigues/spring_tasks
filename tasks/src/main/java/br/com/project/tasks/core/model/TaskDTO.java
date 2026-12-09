@@ -3,6 +3,8 @@ package br.com.project.tasks.core.model;
 import br.com.project.tasks.core.Address;
 import br.com.project.tasks.core.constant.TaskState;
 
+import java.time.LocalDate;
+
 public class TaskDTO {
     private String id;
     private String title;
@@ -10,6 +12,7 @@ public class TaskDTO {
     private Integer priority;
     private TaskState state;
     private Address address;
+    private LocalDate createdAt;
 
     public Address getAddress() {
         return this.address;
@@ -57,5 +60,13 @@ public class TaskDTO {
 
     public void setState(TaskState state) {
         this.state = state;
+    }
+
+    public LocalDate getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDate createdAt) {
+        this.createdAt = createdAt;
     }
 }

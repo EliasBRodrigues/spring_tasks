@@ -5,6 +5,8 @@ import org.springframework.data.annotation.Id;
 import br.com.project.tasks.core.constant.TaskState;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 public class Task {
     @Id
@@ -17,6 +19,9 @@ public class Task {
 
     private Address address;
 
+    // 08.12.2026
+    private LocalDate createdAt;
+
     public Task(Builder builder) {
         this.id = builder.id;
         this.title = builder.title;
@@ -24,13 +29,18 @@ public class Task {
         this.priority = builder.priority;
         this.state = builder.state;
         this.address = builder.address;
+        this.createdAt = builder.createdAt;
     }
 
     public Task() {
     }
 
     public Task insert() {
-        return builderFrom(this).withTaskState(TaskState.INSERT).build();
+
+        return builderFrom(this)
+                .withTaskState(TaskState.INSERT)
+                .withCreatedAt(LocalDate.now())
+                .build();
     }
 
     public Task update(Task oldTask) {
@@ -50,6 +60,16 @@ public class Task {
 
     public Task done() { return builderFrom(this).withTaskState(TaskState.DONE).build(); }
 
+    public boolean createdIsEmpty() {
+        return this.createdAt == null;
+    }
+
+    public Task createdAtNow(){
+        return builderFrom(this)
+                .withCreatedAt(LocalDate.now())
+                .build();
+    }
+
     public String getId(){
         return id;
     }
@@ -65,6 +85,7 @@ public class Task {
         private Integer priority;
         private TaskState state;
         private Address address;
+        private LocalDate createdAt;
 
         public Builder(Task task) {
             this.id = task.id;
@@ -73,6 +94,7 @@ public class Task {
             this.priority = task.priority;
             this.state = task.state;
             this.address = task.address;
+            this.createdAt = task.createdAt;
         }
 
         public Builder withId(String id) {
@@ -105,6 +127,11 @@ public class Task {
 
         public Builder withAddress(Address address) {
             this.address = address;
+            return this;
+        }
+
+        public Builder withCreatedAt(LocalDate createdAt){
+            this.createdAt = createdAt;
             return this;
         }
 
