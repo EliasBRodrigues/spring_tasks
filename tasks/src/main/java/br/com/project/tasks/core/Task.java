@@ -64,6 +64,14 @@ public class Task {
         return this.createdAt == null;
     }
 
+    public boolean isValidState() {
+        return this.state != null;
+    }
+
+    public boolean isPriorityState() {
+        return this.priority != null;
+    }
+
     public Task createdAtNow(){
         return builderFrom(this)
                 .withCreatedAt(LocalDate.now())
