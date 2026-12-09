@@ -17,6 +17,8 @@ import br.com.project.tasks.data.web.TaskController;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @Slf4j
 @Service
 public class TaskService {
@@ -92,5 +94,13 @@ public class TaskService {
                 .filter(Task::createdIsEmpty)
                 .map(Task::createdAtNow)
                 .flatMap(taskRepository::save);
+    }
+
+    public Mono<List<Task>> doneMany(List<String> ids) {
+        return Flux.fromIterable(ids)
+                .flatMap(id -> taskRepository.findById(id).map(Task::done)
+                        .flatMap(taskRepository::save)
+                        .doOnNext(it -> log.info("Done task ID {}", it.getId())))
+                .collectList();
     }
 }

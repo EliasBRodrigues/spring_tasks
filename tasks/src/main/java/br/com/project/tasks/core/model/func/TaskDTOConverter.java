@@ -1,6 +1,9 @@
 package br.com.project.tasks.core.model.func;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
@@ -40,11 +43,11 @@ public class TaskDTOConverter {
     }
 
     // transform to LIST DTO
-    // public List<TaskDTO> convertList(List<Task> tasks) {
-    //     return Optional.ofNullable(tasks).map(array -> array.stream().map(
-    //             this::convert).collect(Collectors.toList()))
-    //             .orElse(new ArrayList<>());
-    // }
+     public List<TaskDTO> convertList(List<Task> tasks) {
+         return Optional.ofNullable(tasks).map(array -> array.stream().map(
+                 this::convert).collect(Collectors.toList()))
+                 .orElse(new ArrayList<>());
+     }
 
     public Task convert(String id, String title, String description, int priority, TaskState state) {
         return Task.builder().withId(id).withTitle(title).withDescription(description).withPriority(priority)

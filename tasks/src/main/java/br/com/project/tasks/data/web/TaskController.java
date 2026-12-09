@@ -26,6 +26,8 @@ import br.com.project.tasks.service.TaskService;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/task")
 public class TaskController {
@@ -88,5 +90,12 @@ public class TaskController {
     public Flux<TaskDTO> refreshCreatedAt() {
         return taskService.refreshCreatedAt()
                 .map(converter::convert);
+    }
+
+    // criar novo endpoint para atualizar multiplas tarefas
+    @PostMapping("/done")
+    public Mono<List<TaskDTO>> done(@RequestBody List<String> ids) {
+        return taskService.doneMany(ids)
+                .map(converter::convertList);
     }
 }
