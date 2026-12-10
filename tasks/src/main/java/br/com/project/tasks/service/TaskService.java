@@ -17,6 +17,7 @@ import br.com.project.tasks.data.repository.TaskRepository;
 import br.com.project.tasks.data.web.TaskController;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -60,7 +61,12 @@ public class TaskService {
                 .flatMap(taskRepository::save)
                 .flatMap(taskNotificationProducer::sendNotification)
                 .switchIfEmpty(Mono.error(TaskNotFoundException::new))
-                .doOnError(error -> LOGGER.error("error on start task, id {}", id, error));
+                .doOnError(error -> LOGGER.error("error on start task, id {}", id, error))
+                .retryWhen(Retry
+                        .backoff(3, Duration.ofSeconds(1)) // entre cada tentativa tem um segundo de backoff
+                        .maxBackoff(Duration.ofSeconds(10))
+                        .jitter(0.5) // diminuir possibilidade de concorrencia
+                        .filter(throwable -> throwable instanceof TaskNotFoundException));
     }
 
     // metodo para atualizar endereco da tarefa
