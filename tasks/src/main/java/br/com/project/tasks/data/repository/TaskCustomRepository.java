@@ -1,5 +1,7 @@
 package br.com.project.tasks.data.repository;
 
+import br.com.project.tasks.core.constant.TaskState;
+import com.mongodb.client.result.UpdateResult;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.data.domain.Page;
@@ -8,49 +10,29 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.ReactiveMongoOperations;
+import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 
 import br.com.project.tasks.core.Task;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
 public class TaskCustomRepository {
+
     private final ReactiveMongoOperations mongoOperations;
+    private final ReactiveMongoTemplate reactiveMongoTemplate;
 
-    public TaskCustomRepository(ReactiveMongoOperations mongoOperations) {
+    public TaskCustomRepository(ReactiveMongoOperations mongoOperations, ReactiveMongoTemplate reactiveMongoTemplate) {
         this.mongoOperations = mongoOperations;
+        this.reactiveMongoTemplate = reactiveMongoTemplate;
     }
-
-//    public Mono<Page<Task>> findPaginated(Task task, Integer page, Integer size) {
-//        Pageable pageable = PageRequest.of(page, size, Sort.by("title").ascending());
-//
-//        ExampleMatcher matcher = ExampleMatcher.matching().withIgnorePaths("priority", "state");
-//        Example<Task> example = Example.of(task, matcher);
-//
-//        Query query = Query.query(Criteria.byExample(example)).with(pageable);
-//
-//        if (task.getPriority() > 0) {
-//            query.addCriteria(Criteria.where("priority").is(task.getPriority()));
-//        }
-//
-//        if (task.getState() != null) {
-//            query.addCriteria(Criteria.where("state").is(task.getState()));
-//        }
-//
-//        // return PageableExecutionUtils.getPage(mongoOperations.find(query, Task.class), pageable, () ->
-//        //         mongoOperations.count(query, Task.class));
-//
-//        return mongoOperations.find(query, Task.class)
-//            .collectList()
-//            .zipWith(mongoOperations.count(Query.query(Criteria.byExample(example)), Task.class))
-//            .map(tuple -> PageableExecutionUtils.getPage(tuple.getT1(), pageable, tuple::getT2));
-//
-//    }
 
     public Mono<Page<Task>> findPaginated(Task task, Integer page, Integer size) {
         return queryExample(task)
@@ -104,5 +86,39 @@ public class TaskCustomRepository {
                 .defaultIfEmpty(query);
     }
     //
+
+    public Mono<Long> updateStateToDoneForOlderTasks(LocalDate date) {
+        return reactiveMongoTemplate.updateMulti(
+                Query.query(Criteria.where("created").lte(date).and("state").is(TaskState.DOING)), // less than equals - lte
+                Update.update("state", TaskState.DONE),
+                Task.class
+        ).map(UpdateResult::getMatchedCount);
+    }
+
+    //    public Mono<Page<Task>> findPaginated(Task task, Integer page, Integer size) {
+//        Pageable pageable = PageRequest.of(page, size, Sort.by("title").ascending());
+//
+//        ExampleMatcher matcher = ExampleMatcher.matching().withIgnorePaths("priority", "state");
+//        Example<Task> example = Example.of(task, matcher);
+//
+//        Query query = Query.query(Criteria.byExample(example)).with(pageable);
+//
+//        if (task.getPriority() > 0) {
+//            query.addCriteria(Criteria.where("priority").is(task.getPriority()));
+//        }
+//
+//        if (task.getState() != null) {
+//            query.addCriteria(Criteria.where("state").is(task.getState()));
+//        }
+//
+//        // return PageableExecutionUtils.getPage(mongoOperations.find(query, Task.class), pageable, () ->
+//        //         mongoOperations.count(query, Task.class));
+//
+//        return mongoOperations.find(query, Task.class)
+//            .collectList()
+//            .zipWith(mongoOperations.count(Query.query(Criteria.byExample(example)), Task.class))
+//            .map(tuple -> PageableExecutionUtils.getPage(tuple.getT1(), pageable, tuple::getT2));
+//
+//    }
 
 }

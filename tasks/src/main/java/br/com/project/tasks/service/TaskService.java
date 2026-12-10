@@ -2,6 +2,7 @@ package br.com.project.tasks.service;
 
 import br.com.project.tasks.core.model.TaskDTO;
 import br.com.project.tasks.message.TaskNotificationProducer;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +18,8 @@ import br.com.project.tasks.data.web.TaskController;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -103,4 +106,24 @@ public class TaskService {
                         .doOnNext(it -> log.info("Done task ID {}", it.getId())))
                 .collectList();
     }
+
+    // finalizar tarefas antigas automaticamente
+    @PostConstruct // inicializar instancia
+    private void schedulerDoneOlderTasks() {
+        Mono.delay(Duration.ofSeconds(5))
+                .doOnNext(it -> log.info("Starting task monitoring"))
+                .subscribe(); // funcao executada apos 5 segundos
+
+        Flux.interval(Duration.ofSeconds(10)) // cenario real usaria ofDays
+                .flatMap(it -> doneOlderTasks())
+                .filter(tasks -> tasks > 0)
+                .doOnNext(tasks -> log.info("{} task(s) completed after being active for over 7 days", tasks))
+                .subscribe(); // sem return, registrar funcionalidade no fluxo
+    }
+
+    private Mono<Long> doneOlderTasks() {
+        // pegar tarefas com menos de uma semana
+        return taskCustomRepository.updateStateToDoneForOlderTasks(LocalDate.now().minusDays(7));
+    }
+
 }
